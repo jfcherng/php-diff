@@ -1,3 +1,11 @@
+## v7.0.4
+
+- Speed up character-level HTML rendering of CJK and general text by diffing raw UTF-8 bytes instead of decoding lines into UTF-32, still producing byte-identical output.
+- Remove the `php-mb-string` dependency and replace the `Utf32` utility with the new `Utf8` helper.
+- Skip regular expressions when testing single-byte word glues.
+- Raise `php-sequence-matcher` to 5.0.3, restoring line diff speed for mostly identical files with unique lines.
+- Note: `LineRendererInterface::render()` now takes and returns `string` instead of `MbString`.
+
 ## v7.0.3
 
 - Speed up diffing and character-level HTML rendering of mostly identical lines (the common real-world case) while preserving byte-identical output.
