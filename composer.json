@@ -34,8 +34,8 @@
     "require": {
         "php": ">=8.3",
         "jfcherng/php-color-output": "^3",
-        "jfcherng/php-mb-string": "^1.4.6 || ^2",
-        "jfcherng/php-sequence-matcher": "^5"
+        "jfcherng/php-mb-string": "^2.0.2",
+        "jfcherng/php-sequence-matcher": "^5.0.1"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.94",

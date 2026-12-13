@@ -6,7 +6,6 @@ namespace Jfcherng\Diff\Renderer\Html\LineRenderer;
 
 use Jfcherng\Diff\Renderer\RendererConstant;
 use Jfcherng\Diff\SequenceMatcher;
-use Jfcherng\Diff\Utility\ReverseIterator;
 use Jfcherng\Utility\MbString;
 
 final class Char extends AbstractLineRenderer
@@ -16,16 +15,20 @@ final class Char extends AbstractLineRenderer
     {
         $hunk = $this->getChangedExtentSegments($mbOld->toArray(), $mbNew->toArray());
 
-        // reversely iterate hunk
-        foreach (ReverseIterator::fromArray($hunk) as [$op, $i1, $i2, $j1, $j2]) {
+        $oldRanges = [];
+        $newRanges = [];
+        foreach ($hunk as [$op, $i1, $i2, $j1, $j2]) {
             if ($op & (SequenceMatcher::OP_REP | SequenceMatcher::OP_DEL)) {
-                $mbOld->str_enclose_i(RendererConstant::HTML_CLOSURES, $i1, $i2 - $i1);
+                $oldRanges[] = [$i1, $i2 - $i1];
             }
 
             if ($op & (SequenceMatcher::OP_REP | SequenceMatcher::OP_INS)) {
-                $mbNew->str_enclose_i(RendererConstant::HTML_CLOSURES, $j1, $j2 - $j1);
+                $newRanges[] = [$j1, $j2 - $j1];
             }
         }
+
+        $mbOld->str_enclose_many_i(RendererConstant::HTML_CLOSURES, $oldRanges);
+        $mbNew->str_enclose_many_i(RendererConstant::HTML_CLOSURES, $newRanges);
 
         return $this;
     }
