@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jfcherng\Diff\Renderer\Html\LineRenderer;
 
 use Jfcherng\Diff\Renderer\RendererConstant;
+use Jfcherng\Diff\Utility\Utf32;
 use Jfcherng\Utility\MbString;
 
 final class Line extends AbstractLineRenderer
@@ -52,26 +53,14 @@ final class Line extends AbstractLineRenderer
             return [0, 0];
         }
 
-        // calculate $start
-        $start = 0;
         $startMax = min($mbOld->strlen(), $mbNew->strlen());
-        while (
-            $start < $startMax // index out of range
-            && $mbOld->getAtRaw($start) === $mbNew->getAtRaw($start)
-        ) {
-            ++$start;
-        }
+        $rawOld = $mbOld->getRaw();
+        $rawNew = $mbNew->getRaw();
 
-        // calculate $end
-        $end = -1; // trick
-        $endMin = $startMax - $start;
-        while (
-            -$end <= $endMin // index out of range
-            && $mbOld->getAtRaw($end) === $mbNew->getAtRaw($end)
-        ) {
-            --$end;
-        }
+        $start = min(Utf32::commonPrefixLength($rawOld, $rawNew), $startMax);
+        $suffix = min(Utf32::commonSuffixLength($rawOld, $rawNew), $startMax - $start);
 
-        return [$start, $end];
+        // $end is a negative index such that -$end - 1 is the common suffix length
+        return [$start, -1 - $suffix];
     }
 }

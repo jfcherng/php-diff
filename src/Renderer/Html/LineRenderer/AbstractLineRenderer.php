@@ -85,6 +85,16 @@ abstract class AbstractLineRenderer implements LineRendererInterface
     }
 
     /**
+     * Whether this line renderer leaves both lines untouched.
+     *
+     * Callers can skip preparing the lines at all when this is true.
+     */
+    public function isNoOp(): bool
+    {
+        return false;
+    }
+
+    /**
      * Get the changed extent segments.
      *
      * @param string[] $old the old array

@@ -82,7 +82,11 @@ abstract class AbstractHtml extends AbstractRenderer
                 // if there are same amount of lines replaced
                 // we can render the inner detailed changes with corresponding lines
                 // @todo or use LineRenderer to do the job regardless different line counts?
-                if ($op === SequenceMatcher::OP_REP && $i2 - $i1 === $j2 - $j1) {
+                if (
+                    $op === SequenceMatcher::OP_REP
+                    && $i2 - $i1 === $j2 - $j1
+                    && !$lineRenderer->isNoOp()
+                ) {
                     for ($k = $i2 - $i1 - 1; $k >= 0; --$k) {
                         $this->renderChangedExtent($lineRenderer, $old[$i1 + $k], $new[$j1 + $k]);
                     }
