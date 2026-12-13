@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "22d60150d3e663caf0039131c716393d",
+    "content-hash": "3f86972b1fc92057dac5dd4c47e0c606",
     "packages": [
         {
             "name": "jfcherng/php-color-output",
@@ -68,16 +68,16 @@
         },
         {
             "name": "jfcherng/php-sequence-matcher",
-            "version": "5.0.2",
+            "version": "5.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jfcherng/php-sequence-matcher.git",
-                "reference": "c9e66d28841eb6c00be49b4eb53bf52dbc958f44"
+                "reference": "bb8afdf521cd19796fc14d34ad92bcc4fa7c2433"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jfcherng/php-sequence-matcher/zipball/c9e66d28841eb6c00be49b4eb53bf52dbc958f44",
-                "reference": "c9e66d28841eb6c00be49b4eb53bf52dbc958f44",
+                "url": "https://api.github.com/repos/jfcherng/php-sequence-matcher/zipball/bb8afdf521cd19796fc14d34ad92bcc4fa7c2433",
+                "reference": "bb8afdf521cd19796fc14d34ad92bcc4fa7c2433",
                 "shasum": ""
             },
             "require": {
@@ -112,7 +112,7 @@
             "description": "A longest sequence matcher. The logic is primarily based on the Python difflib package.",
             "support": {
                 "issues": "https://github.com/jfcherng/php-sequence-matcher/issues",
-                "source": "https://github.com/jfcherng/php-sequence-matcher/tree/5.0.2"
+                "source": "https://github.com/jfcherng/php-sequence-matcher/tree/5.0.3"
             },
             "funding": [
                 {
@@ -120,8 +120,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-13T21:01:59+00:00",
-            "published-time": "2026-12-13T21:02:51+00:00"
+            "time": "2026-12-13T22:05:48+00:00",
+            "published-time": "2026-12-13T22:06:32+00:00"
         }
     ],
     "packages-dev": [
