@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2a2c1a531451feade9b2fc9c73825aa9",
+    "content-hash": "7042d186c916a3689fc54f84e6823a0a",
     "packages": [
         {
             "name": "jfcherng/php-color-output",
@@ -67,16 +67,16 @@
         },
         {
             "name": "jfcherng/php-mb-string",
-            "version": "2.0.2",
+            "version": "2.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jfcherng/php-mb-string.git",
-                "reference": "b7b1a4cedce7a28286969fc53fe9aca83c0fdf76"
+                "reference": "0118d64ddb84ff999da26658d363da1b61f95943"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jfcherng/php-mb-string/zipball/b7b1a4cedce7a28286969fc53fe9aca83c0fdf76",
-                "reference": "b7b1a4cedce7a28286969fc53fe9aca83c0fdf76",
+                "url": "https://api.github.com/repos/jfcherng/php-mb-string/zipball/0118d64ddb84ff999da26658d363da1b61f95943",
+                "reference": "0118d64ddb84ff999da26658d363da1b61f95943",
                 "shasum": ""
             },
             "require": {
@@ -111,7 +111,7 @@
             "description": "A high performance multibytes sting implementation for frequently reading/writing operations.",
             "support": {
                 "issues": "https://github.com/jfcherng/php-mb-string/issues",
-                "source": "https://github.com/jfcherng/php-mb-string/tree/2.0.2"
+                "source": "https://github.com/jfcherng/php-mb-string/tree/2.0.3"
             },
             "funding": [
                 {
@@ -119,20 +119,21 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-13T19:22:53+00:00"
+            "time": "2026-12-13T21:02:01+00:00",
+            "published-time": "2026-12-13T21:02:45+00:00"
         },
         {
             "name": "jfcherng/php-sequence-matcher",
-            "version": "5.0.1",
+            "version": "5.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jfcherng/php-sequence-matcher.git",
-                "reference": "43a03f2464ec4aea352331ea063de71d3be9ff93"
+                "reference": "c9e66d28841eb6c00be49b4eb53bf52dbc958f44"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jfcherng/php-sequence-matcher/zipball/43a03f2464ec4aea352331ea063de71d3be9ff93",
-                "reference": "43a03f2464ec4aea352331ea063de71d3be9ff93",
+                "url": "https://api.github.com/repos/jfcherng/php-sequence-matcher/zipball/c9e66d28841eb6c00be49b4eb53bf52dbc958f44",
+                "reference": "c9e66d28841eb6c00be49b4eb53bf52dbc958f44",
                 "shasum": ""
             },
             "require": {
@@ -167,7 +168,7 @@
             "description": "A longest sequence matcher. The logic is primarily based on the Python difflib package.",
             "support": {
                 "issues": "https://github.com/jfcherng/php-sequence-matcher/issues",
-                "source": "https://github.com/jfcherng/php-sequence-matcher/tree/5.0.1"
+                "source": "https://github.com/jfcherng/php-sequence-matcher/tree/5.0.2"
             },
             "funding": [
                 {
@@ -175,7 +176,8 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-13T19:22:52+00:00"
+            "time": "2026-12-13T21:01:59+00:00",
+            "published-time": "2026-12-13T21:02:51+00:00"
         }
     ],
     "packages-dev": [
@@ -5237,5 +5239,5 @@
     "platform-overrides": {
         "php": "8.3.99"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
