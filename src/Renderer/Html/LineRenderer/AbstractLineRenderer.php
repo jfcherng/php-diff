@@ -6,6 +6,7 @@ namespace Jfcherng\Diff\Renderer\Html\LineRenderer;
 
 use Jfcherng\Diff\Options\DifferOptions;
 use Jfcherng\Diff\Options\RendererOptions;
+use Jfcherng\Diff\Renderer\RendererConstant;
 use Jfcherng\Diff\SequenceMatcher;
 
 /**
@@ -105,5 +106,45 @@ abstract class AbstractLineRenderer implements LineRendererInterface
     protected function getChangedExtentSegments(array $old, array $new): array
     {
         return $this->sequenceMatcher->setSequences($old, $new)->getOpcodes();
+    }
+
+    /**
+     * Enclose the given byte ranges of a string with the HTML closures.
+     *
+     * @param string  $string the string
+     * @param int[][] $ranges [byte offset, byte length] ranges, sorted and non-overlapping
+     *
+     * @return string the enclosed string
+     */
+    protected static function encloseRanges(string $string, array $ranges): string
+    {
+        if ($ranges === []) {
+            return $string;
+        }
+
+        $closures = RendererConstant::HTML_CLOSURES;
+
+        if (\count($ranges) === 1) {
+            [$start, $length] = $ranges[0];
+
+            return substr($string, 0, $start)
+                . $closures[0]
+                . substr($string, $start, $length)
+                . $closures[1]
+                . substr($string, $start + $length);
+        }
+
+        $chunks = [];
+        $offset = 0;
+        foreach ($ranges as [$start, $length]) {
+            $chunks[] = substr($string, $offset, $start - $offset);
+            $chunks[] = $closures[0];
+            $chunks[] = substr($string, $start, $length);
+            $chunks[] = $closures[1];
+            $offset = $start + $length;
+        }
+        $chunks[] = substr($string, $offset);
+
+        return implode('', $chunks);
     }
 }

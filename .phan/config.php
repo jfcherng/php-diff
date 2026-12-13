@@ -17,7 +17,6 @@ return [
     'directory_list' => [
         'src',
         'vendor/jfcherng/php-color-output/src',
-        'vendor/jfcherng/php-mb-string/src',
         'vendor/jfcherng/php-sequence-matcher/src',
     ],
 

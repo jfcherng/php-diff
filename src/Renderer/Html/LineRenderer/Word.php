@@ -7,20 +7,18 @@ namespace Jfcherng\Diff\Renderer\Html\LineRenderer;
 use Jfcherng\Diff\Renderer\RendererConstant;
 use Jfcherng\Diff\SequenceMatcher;
 use Jfcherng\Diff\Utility\ReverseIterator;
-use Jfcherng\Diff\Utility\Str;
-use Jfcherng\Utility\MbString;
 
 final class Word extends AbstractLineRenderer
 {
     #[\Override]
-    public function render(MbString $mbOld, MbString $mbNew): static
+    public function render(string $old, string $new): array
     {
         static $splitRegex = '/([' . RendererConstant::PUNCTUATIONS_RANGE . '])/uS';
         static $dummyHtmlClosure = RendererConstant::HTML_CLOSURES[0] . RendererConstant::HTML_CLOSURES[1];
 
         $pregFlag = \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY;
-        $oldWords = $mbOld->toArraySplit($splitRegex, -1, $pregFlag);
-        $newWords = $mbNew->toArraySplit($splitRegex, -1, $pregFlag);
+        $oldWords = $old === '' ? [] : (preg_split($splitRegex, $old, -1, $pregFlag) ?: [$old]);
+        $newWords = $new === '' ? [] : (preg_split($splitRegex, $new, -1, $pregFlag) ?: [$new]);
 
         $hunk = $this->getChangedExtentSegments($oldWords, $newWords);
 
@@ -50,21 +48,33 @@ final class Word extends AbstractLineRenderer
         }
 
         if (!empty($hunk) && !empty($this->rendererOptions->wordGlues)) {
-            $regexGlues = array_map(
-                static fn (string $glue): string => preg_quote($glue, '/'),
-                $this->rendererOptions->wordGlues,
-            );
+            // A word is glue when it consists solely of glue characters. When
+            // every glue is a single byte, a character mask answers that much
+            // faster than matching the regular expression.
+            $glueCharMask = '';
+            foreach ($this->rendererOptions->wordGlues as $glue) {
+                if (\strlen($glue) !== 1) {
+                    $glueCharMask = null;
+                    break;
+                }
+                $glueCharMask .= $glue;
+            }
 
-            $gluePattern = '/^(?:' . implode('|', $regexGlues) . ')+$/uS';
+            $gluePattern = '';
+            if ($glueCharMask === null) {
+                $regexGlues = array_map(
+                    static fn (string $glue): string => preg_quote($glue, '/'),
+                    $this->rendererOptions->wordGlues,
+                );
 
-            $this->glueWordsResult($oldWords, $gluePattern);
-            $this->glueWordsResult($newWords, $gluePattern);
+                $gluePattern = '/^(?:' . implode('|', $regexGlues) . ')+$/uS';
+            }
+
+            $this->glueWordsResult($oldWords, $gluePattern, $glueCharMask);
+            $this->glueWordsResult($newWords, $gluePattern, $glueCharMask);
         }
 
-        $mbOld->set(implode('', $oldWords));
-        $mbNew->set(implode('', $newWords));
-
-        return $this;
+        return [implode('', $oldWords), implode('', $newWords)];
     }
 
     /**
@@ -75,10 +85,12 @@ final class Word extends AbstractLineRenderer
      * into
      *     ["<diff_begin>good", "-", "looking<diff_end>"].
      *
-     * @param array  $words       the words
-     * @param string $gluePattern the regex to determine a string is purely glue or not
+     * @param array       $words        the words
+     * @param string      $gluePattern  the regex to determine a string is purely glue or not
+     * @param null|string $glueCharMask the characters of all single-byte glues, or null
+     *                                  when the pattern has to be used instead
      */
-    protected function glueWordsResult(array &$words, string $gluePattern): void
+    protected function glueWordsResult(array &$words, string $gluePattern, ?string $glueCharMask): void
     {
         /** @var int index of the word which has the trailing closure */
         $endClosureIdx = -1;
@@ -89,15 +101,25 @@ final class Word extends AbstractLineRenderer
             }
 
             if ($endClosureIdx < 0) {
-                if (Str::endsWith($word, RendererConstant::HTML_CLOSURES[1])) {
+                if (str_ends_with($word, RendererConstant::HTML_CLOSURES[1])) {
                     $endClosureIdx = $idx;
                 }
-            } elseif (Str::startsWith($word, RendererConstant::HTML_CLOSURES[0])) {
+            } elseif (str_starts_with($word, RendererConstant::HTML_CLOSURES[0])) {
                 $words[$endClosureIdx] = substr($words[$endClosureIdx], 0, -\strlen(RendererConstant::HTML_CLOSURES[1]));
                 $word = substr($word, \strlen(RendererConstant::HTML_CLOSURES[0]));
                 $endClosureIdx = $idx;
-            } elseif (!preg_match($gluePattern, $word)) {
-                $endClosureIdx = -1;
+            } else {
+                // A trailing newline needs the regular expression: PCRE's "$"
+                // also matches before a final newline.
+                if ($glueCharMask === null || str_ends_with($word, "\n")) {
+                    $isGlue = (bool) preg_match($gluePattern, $word);
+                } else {
+                    $isGlue = strspn($word, $glueCharMask) === \strlen($word);
+                }
+
+                if (!$isGlue) {
+                    $endClosureIdx = -1;
+                }
             }
         }
     }

@@ -9,7 +9,6 @@ use Jfcherng\Diff\Options\RendererOptions;
 use Jfcherng\Diff\Renderer\Html\LineRenderer\Char;
 use Jfcherng\Diff\Renderer\RendererConstant;
 use Jfcherng\Diff\SequenceMatcher;
-use Jfcherng\Utility\MbString;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,22 +23,21 @@ final class CharTest extends TestCase
      */
     public function testRenderBatchChangesByteForByte(): void
     {
-        $old = new MbString('0123456789😀中文字');
-        $new = new MbString('01x45z789😀中a字');
+        $renderer = new Char(new DifferOptions(), new RendererOptions());
 
-        (new Char(new DifferOptions(), new RendererOptions()))->render($old, $new);
+        [$oldDiff, $newDiff] = $renderer->render('0123456789😀中文字', '01x45z789😀中a字');
 
         self::assertSame(
             '01' . RendererConstant::HTML_CLOSURES[0] . '23' . RendererConstant::HTML_CLOSURES[1]
                 . '45' . RendererConstant::HTML_CLOSURES[0] . '6' . RendererConstant::HTML_CLOSURES[1]
                 . '789😀中' . RendererConstant::HTML_CLOSURES[0] . '文' . RendererConstant::HTML_CLOSURES[1] . '字',
-            $old->get(),
+            $oldDiff,
         );
         self::assertSame(
             '01' . RendererConstant::HTML_CLOSURES[0] . 'x' . RendererConstant::HTML_CLOSURES[1]
                 . '45' . RendererConstant::HTML_CLOSURES[0] . 'z' . RendererConstant::HTML_CLOSURES[1]
                 . '789😀中' . RendererConstant::HTML_CLOSURES[0] . 'a' . RendererConstant::HTML_CLOSURES[1] . '字',
-            $new->get(),
+            $newDiff,
         );
     }
 
@@ -68,20 +66,18 @@ final class CharTest extends TestCase
                 $oldText = $this->randomString($alphabet, mt_rand(0, 40));
                 $newText = $this->randomString($alphabet, mt_rand(0, 40));
 
-                $actualOld = new MbString($oldText);
-                $actualNew = new MbString($newText);
-                $lineRenderer->render($actualOld, $actualNew);
+                [$actualOld, $actualNew] = $lineRenderer->render($oldText, $newText);
 
                 [$expectedOld, $expectedNew] = $this->renderWithReference($oldText, $newText, $differOptions);
 
                 self::assertSame(
                     $expectedOld,
-                    $actualOld->get(),
+                    $actualOld,
                     "old mismatch at option {$optionIdx} case {$case}",
                 );
                 self::assertSame(
                     $expectedNew,
-                    $actualNew->get(),
+                    $actualNew,
                     "new mismatch at option {$optionIdx} case {$case}",
                 );
             }
@@ -99,14 +95,12 @@ final class CharTest extends TestCase
         $oldText = str_repeat('abcdefg', 20) . 'XYZ' . str_repeat('abcdefg', 20);
         $newText = str_repeat('abcdefg', 20) . 'xYz' . str_repeat('abcdefg', 20);
 
-        $actualOld = new MbString($oldText);
-        $actualNew = new MbString($newText);
-        $renderer->render($actualOld, $actualNew);
+        [$actualOld, $actualNew] = $renderer->render($oldText, $newText);
 
         [$expectedOld, $expectedNew] = $this->renderWithReference($oldText, $newText, $differOptions);
 
-        self::assertSame($expectedOld, $actualOld->get());
-        self::assertSame($expectedNew, $actualNew->get());
+        self::assertSame($expectedOld, $actualOld);
+        self::assertSame($expectedNew, $actualNew);
     }
 
     /**
@@ -133,14 +127,12 @@ final class CharTest extends TestCase
                 }
                 $newText = implode('', $newChars);
 
-                $actualOld = new MbString($oldText);
-                $actualNew = new MbString($newText);
-                $renderer->render($actualOld, $actualNew);
+                [$actualOld, $actualNew] = $renderer->render($oldText, $newText);
 
                 [$expectedOld, $expectedNew] = $this->renderWithReference($oldText, $newText, new DifferOptions());
 
-                self::assertSame($expectedOld, $actualOld->get(), "old mismatch at case {$case}");
-                self::assertSame($expectedNew, $actualNew->get(), "new mismatch at case {$case}");
+                self::assertSame($expectedOld, $actualOld, "old mismatch at case {$case}");
+                self::assertSame($expectedNew, $actualNew, "new mismatch at case {$case}");
             }
         }
     }
@@ -157,16 +149,18 @@ final class CharTest extends TestCase
     }
 
     /**
+     * Render the changed extent with the general matcher on character arrays.
+     *
      * @return string[]
      */
     private function renderWithReference(string $oldText, string $newText, DifferOptions $differOptions): array
     {
-        $old = new MbString($oldText);
-        $new = new MbString($newText);
+        $oldChars = $this->splitChars($oldText);
+        $newChars = $this->splitChars($newText);
 
         $hunk = (new SequenceMatcher([], []))
             ->setOptions($differOptions->toSequenceMatcherOptions())
-            ->setSequences($old->toArray(), $new->toArray())
+            ->setSequences($oldChars, $newChars)
             ->getOpcodes()
         ;
 
@@ -182,9 +176,47 @@ final class CharTest extends TestCase
             }
         }
 
-        $old->str_enclose_many_i(RendererConstant::HTML_CLOSURES, $oldRanges);
-        $new->str_enclose_many_i(RendererConstant::HTML_CLOSURES, $newRanges);
+        return [
+            $this->encloseChars($oldChars, $oldRanges),
+            $this->encloseChars($newChars, $newRanges),
+        ];
+    }
 
-        return [$old->get(), $new->get()];
+    /**
+     * @return string[]
+     */
+    private function splitChars(string $string): array
+    {
+        if ($string === '') {
+            return [];
+        }
+
+        $chars = preg_split('//u', $string, -1, \PREG_SPLIT_NO_EMPTY);
+
+        return $chars === false ? str_split($string) : $chars;
+    }
+
+    /**
+     * @param string[] $chars
+     * @param int[][]  $ranges
+     */
+    private function encloseChars(array $chars, array $ranges): string
+    {
+        if ($ranges === []) {
+            return implode('', $chars);
+        }
+
+        $chunks = [];
+        $offset = 0;
+        foreach ($ranges as [$start, $length]) {
+            $chunks[] = implode('', \array_slice($chars, $offset, $start - $offset));
+            $chunks[] = RendererConstant::HTML_CLOSURES[0]
+                . implode('', \array_slice($chars, $start, $length))
+                . RendererConstant::HTML_CLOSURES[1];
+            $offset = $start + $length;
+        }
+        $chunks[] = implode('', \array_slice($chars, $offset));
+
+        return implode('', $chunks);
     }
 }

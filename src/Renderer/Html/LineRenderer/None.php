@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Jfcherng\Diff\Renderer\Html\LineRenderer;
 
-use Jfcherng\Utility\MbString;
-
 final class None extends AbstractLineRenderer
 {
     #[\Override]
@@ -15,8 +13,8 @@ final class None extends AbstractLineRenderer
     }
 
     #[\Override]
-    public function render(MbString $mbOld, MbString $mbNew): static
+    public function render(string $old, string $new): array
     {
-        return $this;
+        return [$old, $new];
     }
 }

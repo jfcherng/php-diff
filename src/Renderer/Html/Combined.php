@@ -9,7 +9,6 @@ use Jfcherng\Diff\Options\DifferOptions;
 use Jfcherng\Diff\Renderer\RendererConstant;
 use Jfcherng\Diff\SequenceMatcher;
 use Jfcherng\Diff\Utility\ReverseIterator;
-use Jfcherng\Utility\MbString;
 
 /**
  * Combined HTML diff generator.
@@ -388,24 +387,22 @@ final class Combined extends AbstractHtml
      */
     protected function markReplaceBlockDiff(array $oldBlock, array $newBlock): array
     {
-        static $mbOld, $mbNew, $lineRenderer;
+        static $lineRenderer;
 
-        $mbOld ??= new MbString();
-        $mbNew ??= new MbString();
         $lineRenderer ??= LineRendererFactory::make(
             $this->options->detailLevel,
             new DifferOptions(), // Combined has no access to the Differ's options in this code path
             $this->options,
         );
 
-        $mbOld->set(implode("\n", $oldBlock));
-        $mbNew->set(implode("\n", $newBlock));
-
-        $lineRenderer->render($mbOld, $mbNew);
+        [$oldLine, $newLine] = $lineRenderer->render(
+            implode("\n", $oldBlock),
+            implode("\n", $newBlock),
+        );
 
         return [
-            [$mbOld->get()], // one-line block for the old
-            [$mbNew->get()], // one-line block for the new
+            [$oldLine], // one-line block for the old
+            [$newLine], // one-line block for the new
         ];
     }
 

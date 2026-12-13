@@ -10,7 +10,6 @@ use Jfcherng\Diff\Renderer\AbstractRenderer;
 use Jfcherng\Diff\Renderer\Html\LineRenderer\AbstractLineRenderer;
 use Jfcherng\Diff\Renderer\RendererConstant;
 use Jfcherng\Diff\SequenceMatcher;
-use Jfcherng\Utility\MbString;
 
 /**
  * Base renderer for rendering HTML-based diffs.
@@ -143,18 +142,7 @@ abstract class AbstractHtml extends AbstractRenderer
      */
     protected function renderChangedExtent(AbstractLineRenderer $lineRenderer, string &$old, string &$new): void
     {
-        static $mbOld, $mbNew;
-
-        $mbOld ??= new MbString();
-        $mbNew ??= new MbString();
-
-        $mbOld->set($old);
-        $mbNew->set($new);
-
-        $lineRenderer->render($mbOld, $mbNew);
-
-        $old = $mbOld->get();
-        $new = $mbNew->get();
+        [$old, $new] = $lineRenderer->render($old, $new);
     }
 
     /**
