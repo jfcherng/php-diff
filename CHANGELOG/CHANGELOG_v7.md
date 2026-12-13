@@ -1,3 +1,8 @@
+## v7.0.2
+
+- Improve diff performance for repeated lines and character-level HTML rendering while preserving byte-identical output.
+- Raise performance dependencies to `php-mb-string` 2.0.2 and `php-sequence-matcher` 5.0.1.
+
 ## v7.0.1
 
 - Fix comparing numeric strings (e.g. `'0'` vs `'00000'`) producing an empty diff ([#94](https://github.com/jfcherng/php-diff/issues/94)).
