@@ -1,3 +1,8 @@
+## v7.0.3
+
+- Speed up diffing and character-level HTML rendering of mostly identical lines (the common real-world case) while preserving byte-identical output.
+- Raise performance dependencies to `php-mb-string` 2.0.3 and `php-sequence-matcher` 5.0.2.
+
 ## v7.0.2
 
 - Improve diff performance for repeated lines and character-level HTML rendering while preserving byte-identical output.
