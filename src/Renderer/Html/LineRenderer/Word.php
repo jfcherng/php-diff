@@ -60,15 +60,13 @@ final class Word extends AbstractLineRenderer
                 $glueCharMask .= $glue;
             }
 
-            $gluePattern = '';
-            if ($glueCharMask === null) {
-                $regexGlues = array_map(
-                    static fn (string $glue): string => preg_quote($glue, '/'),
-                    $this->rendererOptions->wordGlues,
-                );
-
-                $gluePattern = '/^(?:' . implode('|', $regexGlues) . ')+$/uS';
-            }
+            // The pattern is always needed: even with a character mask, words
+            // with a trailing newline are matched by the regular expression.
+            $regexGlues = array_map(
+                static fn (string $glue): string => preg_quote($glue, '/'),
+                $this->rendererOptions->wordGlues,
+            );
+            $gluePattern = '/^(?:' . implode('|', $regexGlues) . ')+$/uS';
 
             $this->glueWordsResult($oldWords, $gluePattern, $glueCharMask);
             $this->glueWordsResult($newWords, $gluePattern, $glueCharMask);
