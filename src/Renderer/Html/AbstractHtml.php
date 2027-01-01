@@ -66,8 +66,8 @@ abstract class AbstractHtml extends AbstractRenderer
             $this->options,
         );
 
-        $old = $differ->getOld();
-        $new = $differ->getNew();
+        $old = $this->replaceReservedChars($differ->getOld());
+        $new = $this->replaceReservedChars($differ->getNew());
 
         $changes = [];
 
@@ -132,6 +132,21 @@ abstract class AbstractHtml extends AbstractRenderer
      * @todo rename typo to renderChanges() in v7
      */
     abstract protected function redererChanges(array $changes): string;
+
+    /**
+     * Replace the characters reserved for internal use with the replacement character.
+     *
+     * Otherwise, the source text could forge the marks of changed parts or even
+     * hide some lines from the rendered result.
+     *
+     * @param string[] $lines the source lines
+     *
+     * @return string[] the lines without reserved characters
+     */
+    protected function replaceReservedChars(array $lines): array
+    {
+        return str_replace(RendererConstant::RESERVED_CHARS, "\u{fffd}", $lines);
+    }
 
     /**
      * Renderer the changed extent.

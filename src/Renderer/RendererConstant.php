@@ -55,6 +55,13 @@ final class RendererConstant
     public const string IMPLODE_DELIMITER = "\u{ff2fa}\u{fcffc}\u{fff42}";
 
     /**
+     * All characters which are used in HTML_CLOSURES and IMPLODE_DELIMITER.
+     *
+     * @var string[]
+     */
+    public const array RESERVED_CHARS = ["\u{fcffc}", "\u{ff2fa}", "\u{ff2fb}", "\u{fff41}", "\u{fff42}"];
+
+    /**
      * Regex range for punctuations.
      *
      * Presuming the regex delimiter is "/".
