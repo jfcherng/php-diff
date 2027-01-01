@@ -10,6 +10,9 @@ on:
       - "*"
       - "*/*"
 
+permissions:
+  contents: read
+
 jobs:
   job_analysis:
     name: Analysis (PHP ${{ matrix.php-versions }})
@@ -21,7 +24,7 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php-versions }}
           tools: pecl
@@ -63,7 +66,7 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php-versions }}
           tools: pecl
