@@ -43,6 +43,14 @@ abstract class AbstractHtml extends AbstractRenderer
      */
     public const bool AUTO_FORMAT_CHANGES = true;
 
+    /**
+     * The HTML tags used to represent spaces and tabs.
+     */
+    private const array SPACE_HTML_TAGS = [
+        ' ' => '<span class="ch sp"> </span>',
+        "\t" => "<span class=\"ch tab\">\t</span>",
+    ];
+
     #[\Override]
     public function getResultForIdenticalsDefault(): string
     {
@@ -119,7 +127,7 @@ abstract class AbstractHtml extends AbstractRenderer
     {
         $this->ensureChangesUseIntTag($differArray);
 
-        $rendered = $this->redererChanges($differArray);
+        $rendered = $this->redererChanges($this->escapeUnknownMarkup($differArray));
 
         return $this->cleanUpDummyHtmlClosures($rendered);
     }
@@ -335,10 +343,42 @@ abstract class AbstractHtml extends AbstractRenderer
      */
     protected function htmlReplaceSpacesToHtmlTag(string $string): string
     {
-        return strtr($string, [
-            ' ' => '<span class="ch sp"> </span>',
-            "\t" => "<span class=\"ch tab\">\t</span>",
-        ]);
+        return strtr($string, self::SPACE_HTML_TAGS);
+    }
+
+    /**
+     * Escape all markup in the lines except for what this library generates.
+     *
+     * The lines are supposed to be HTML already, but they may come from an
+     * untrusted storage or from the "JsonText" renderer, which doesn't escape.
+     *
+     * @param array[][] $changes the changes
+     *
+     * @return array[][] the changes which are safe to be output as HTML
+     */
+    protected function escapeUnknownMarkup(array $changes): array
+    {
+        $knownMarkup = [
+            ...RendererConstant::HTML_CLOSURES_DEL,
+            ...RendererConstant::HTML_CLOSURES_INS,
+            ...array_values(self::SPACE_HTML_TAGS),
+        ];
+
+        // strtr() prefers the longest match, so known markup is kept as is
+        $replacements = ['<' => '&lt;', '>' => '&gt;'] + array_combine($knownMarkup, $knownMarkup);
+
+        foreach ($changes as &$hunk) {
+            foreach ($hunk as &$block) {
+                foreach (['old', 'new'] as $side) {
+                    $block[$side]['lines'] = array_map(
+                        static fn (string $line): string => strtr($line, $replacements),
+                        $block[$side]['lines'],
+                    );
+                }
+            }
+        }
+
+        return $changes;
     }
 
     /**
