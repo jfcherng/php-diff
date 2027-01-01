@@ -299,19 +299,18 @@ final class Combined extends AbstractHtml
             SequenceMatcher::OP_INS,
         );
 
-        // get the cleaned line by a non-regex way (should be faster)
-        // i.e., the new line with all "<ins>...</ins>" parts removed
-        $mergedLine = $newLine;
-        foreach (ReverseIterator::fromArray($insParts) as $part) {
-            $mergedLine = substr_replace(
-                $mergedLine,
-                '', // deletion
-                $part['offset'],
-                \strlen($part['content']),
-            );
+        // note that $mergedLine is actually a clean line at this point
+        $mergedLine = $this->removeClosureParts($newLine, $insParts);
+
+        // The parts of the old line are going to be inserted by their offsets
+        // in the cleaned old line. If the cleaned lines are not the same (because
+        // of ignoreCase, ignoreWhitespace, or closures in the source text), those
+        // offsets are meaningless and may even point into the middle of a HTML tag,
+        // which would let the source text inject HTML attributes.
+        if ($this->removeClosureParts($oldLine, $delParts) !== $mergedLine) {
+            return null;
         }
 
-        // note that $mergedLine is actually a clean line at this point
         if (!$this->isLinesMergeable($oldLine, $newLine, $mergedLine)) {
             return null;
         }
@@ -395,6 +394,30 @@ final class Combined extends AbstractHtml
         }
 
         return $parts;
+    }
+
+    /**
+     * Remove the closure parts from the line.
+     *
+     * This is done by a non-regex way (should be faster).
+     *
+     * @param string  $line  the line
+     * @param array[] $parts the closure parts of the line
+     *
+     * @return string the cleaned line
+     */
+    protected function removeClosureParts(string $line, array $parts): string
+    {
+        foreach (ReverseIterator::fromArray($parts) as $part) {
+            $line = substr_replace(
+                $line,
+                '', // deletion
+                $part['offset'],
+                \strlen($part['content']),
+            );
+        }
+
+        return $line;
     }
 
     /**

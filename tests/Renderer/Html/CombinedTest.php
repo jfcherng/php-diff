@@ -9,6 +9,8 @@ namespace Jfcherng\Diff\Test\Renderer\Html;
 use Jfcherng\Diff\Differ;
 use Jfcherng\Diff\DiffHelper;
 use Jfcherng\Diff\Factory\RendererFactory;
+use Jfcherng\Diff\Renderer\RendererConstant;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -122,5 +124,53 @@ final class CombinedTest extends TestCase
         self::assertSame(2, substr_count($result, 'hello'), 'Once for the old and once for the new.');
         self::assertSame(1, substr_count($result, 'good'));
         self::assertSame(1, substr_count($result, 'nice'));
+    }
+
+    /**
+     * Test source texts never end up inside of a HTML tag.
+     */
+    #[DataProvider('provideMisalignedLinesCannotInjectMarkupCases')]
+    public function testMisalignedLinesCannotInjectMarkup(
+        string $old,
+        string $new,
+        array $differOptions,
+        string $detailLevel,
+    ): void {
+        $result = DiffHelper::calculate($old, $new, 'Combined', $differOptions, [
+            'detailLevel' => $detailLevel,
+            'spaceToHtmlTag' => true,
+        ]);
+
+        // after removing all intact tags, there must be no tag fragment left
+        $text = preg_replace(
+            '~</?(?:table|thead|tbody|tr|th|td|del|ins|span|br)(?: (?:class|data-type)="[\w +!-]*")*>~',
+            '',
+            $result,
+        );
+
+        self::assertStringNotContainsString('<', $text, $result);
+        self::assertStringNotContainsString('>', $text, $result);
+    }
+
+    /**
+     * Provide inputs whose unchanged parts have different lengths in the old and the new.
+     */
+    public static function provideMisalignedLinesCannotInjectMarkupCases(): iterable
+    {
+        $payload = '"/onmouseover=alert(1)//';
+        [$ld, $rd] = RendererConstant::HTML_CLOSURES;
+
+        // a tab is rendered as a longer HTML tag than a space
+        $ignoreWhitespace = [str_repeat(' ', 12) . "{$payload}c", str_repeat("\t", 12) . 'c', ['ignoreWhitespace' => true]];
+        $closureInSource = ["ab {$payload}c", "{$rd}{$rd}ab c", []];
+        $openClosureInSource = ["<&{$rd}", "{$ld}<&{$payload} {$rd}{$rd} ", []];
+
+        foreach (['line', 'word', 'char'] as $detailLevel) {
+            yield "ignoreWhitespace, {$detailLevel}" => [...$ignoreWhitespace, $detailLevel];
+
+            yield "closure in source, {$detailLevel}" => [...$closureInSource, $detailLevel];
+
+            yield "open closure in source, {$detailLevel}" => [...$openClosureInSource, $detailLevel];
+        }
     }
 }
