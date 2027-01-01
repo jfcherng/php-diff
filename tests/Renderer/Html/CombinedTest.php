@@ -70,4 +70,21 @@ final class CombinedTest extends TestCase
             "Unmerge-able block shouldn't be repeated.",
         );
     }
+
+    /**
+     * Test the renderer options of a previous rendering are not reused.
+     */
+    public function testOptionsAreNotSharedBetweenRenderings(): void
+    {
+        $render = static fn (string $detailLevel): string => DiffHelper::calculate(
+            'hello world abc',
+            "hello worlds abd\nx",
+            'Combined',
+            [],
+            ['detailLevel' => $detailLevel],
+        );
+
+        self::assertStringContainsString('<del>world', $render('word'));
+        self::assertStringContainsString('world<ins>s</ins>', $render('char'));
+    }
 }

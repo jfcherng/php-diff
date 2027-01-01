@@ -387,9 +387,7 @@ final class Combined extends AbstractHtml
      */
     protected function markReplaceBlockDiff(array $oldBlock, array $newBlock): array
     {
-        static $lineRenderer;
-
-        $lineRenderer ??= LineRendererFactory::make(
+        $lineRenderer = LineRendererFactory::make(
             $this->options->detailLevel,
             new DifferOptions(), // Combined has no access to the Differ's options in this code path
             $this->options,
