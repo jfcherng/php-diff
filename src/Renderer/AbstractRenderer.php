@@ -158,6 +158,27 @@ abstract class AbstractRenderer implements RendererInterface
     }
 
     /**
+     * Encode the data into JSON with the flags from the options.
+     *
+     * Malformed UTF-8 sequences are replaced with U+FFFD unless the flags
+     * already tell how to deal with them.
+     *
+     * @param array $data the data
+     *
+     * @throws \JsonException if the data can't be encoded
+     */
+    protected function encodeJson(array $data): string
+    {
+        $flags = $this->options->jsonEncodeFlags;
+
+        if (!($flags & (\JSON_INVALID_UTF8_IGNORE | \JSON_THROW_ON_ERROR))) {
+            $flags |= \JSON_INVALID_UTF8_SUBSTITUTE;
+        }
+
+        return json_encode($data, $flags | \JSON_THROW_ON_ERROR);
+    }
+
+    /**
      * A shorthand to do translation.
      *
      * @param string $text       The text
