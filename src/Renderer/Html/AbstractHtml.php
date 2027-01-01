@@ -302,13 +302,16 @@ abstract class AbstractHtml extends AbstractRenderer
     /**
      * Make a string containing HTML safe for output on a page.
      *
+     * Malformed UTF-8 sequences are replaced with U+FFFD. Without that,
+     * htmlspecialchars() returns an empty string, which hides the whole block.
+     *
      * @param string $string the string
      *
      * @return string the string with the HTML characters replaced by entities
      */
     protected function htmlSafe(string $string): string
     {
-        return htmlspecialchars($string, \ENT_NOQUOTES, 'UTF-8');
+        return htmlspecialchars($string, \ENT_NOQUOTES | \ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /**

@@ -49,6 +49,23 @@ final class UntrustedSourceTest extends TestCase
         self::assertStringNotContainsString('<ins>forged</ins>', $result);
     }
 
+    /**
+     * Test a malformed byte doesn't blank the lines around it.
+     */
+    #[DataProvider('provideHtmlRendererCases')]
+    public function testInvalidUtf8DoesNotHideChanges(string $renderer, string $detailLevel): void
+    {
+        $options = ['detailLevel' => $detailLevel];
+
+        $inserted = DiffHelper::calculate("a\nb", "a\n12345\nx\xffy\nb", $renderer, [], $options);
+        self::assertStringContainsString('12345', $inserted);
+        self::assertStringContainsString("x\u{fffd}y", $inserted);
+
+        $replaced = DiffHelper::calculate("a\nfoo\nbar", "a\n12345\n\xe4\xb8<b>", $renderer, [], $options);
+        self::assertStringContainsString('12345', $replaced);
+        self::assertStringNotContainsString('<b>', $replaced);
+    }
+
     public static function provideHtmlRendererCases(): iterable
     {
         foreach (['Combined', 'Inline', 'SideBySide', 'JsonHtml'] as $renderer) {
