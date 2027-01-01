@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Jfcherng\Diff\Test\Renderer\Html;
 
+use Jfcherng\Diff\Differ;
 use Jfcherng\Diff\DiffHelper;
+use Jfcherng\Diff\Factory\RendererFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -86,5 +88,21 @@ final class CombinedTest extends TestCase
 
         self::assertStringContainsString('<del>world', $render('word'));
         self::assertStringContainsString('world<ins>s</ins>', $render('char'));
+    }
+
+    /**
+     * Test "lengthLimit" is respected when the line counts of a replace block differ.
+     */
+    public function testLengthLimitIsRespectedForDifferentLineCounts(): void
+    {
+        $renderer = RendererFactory::make('Combined', ['detailLevel' => 'char', 'mergeThreshold' => 1.0]);
+        $old = ['abababab'];
+        $new = ['acacacac', 'x'];
+
+        $detailed = $renderer->render(new Differ($old, $new, ['lengthLimit' => 2000]));
+        $limited = $renderer->render(new Differ($old, $new, ['lengthLimit' => 1]));
+
+        self::assertStringContainsString('a<del>b</del><ins>c</ins>a', $detailed);
+        self::assertStringNotContainsString('a<del>b</del><ins>c</ins>a', $limited);
     }
 }

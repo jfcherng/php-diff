@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jfcherng\Diff\Renderer\Html;
 
+use Jfcherng\Diff\Differ;
 use Jfcherng\Diff\Factory\LineRendererFactory;
 use Jfcherng\Diff\Options\DifferOptions;
 use Jfcherng\Diff\Renderer\RendererConstant;
@@ -29,6 +30,29 @@ final class Combined extends AbstractHtml
      * {@inheritdoc}
      */
     public const bool AUTO_FORMAT_CHANGES = false;
+
+    /**
+     * The differ options for diffing replace blocks whose line counts differ.
+     */
+    private DifferOptions $blockDifferOptions;
+
+    #[\Override]
+    protected function renderWorker(Differ $differ): string
+    {
+        // The "ignore*" options are left out on purpose: the old and the new
+        // are only merge-able if their unchanged parts are exactly the same.
+        $this->blockDifferOptions = new DifferOptions(lengthLimit: $differ->getOptions()->lengthLimit);
+
+        return parent::renderWorker($differ);
+    }
+
+    #[\Override]
+    protected function renderArrayWorker(array $differArray): string
+    {
+        $this->blockDifferOptions = new DifferOptions();
+
+        return parent::renderArrayWorker($differArray);
+    }
 
     #[\Override]
     protected function redererChanges(array $changes): string
@@ -389,7 +413,7 @@ final class Combined extends AbstractHtml
     {
         $lineRenderer = LineRendererFactory::make(
             $this->options->detailLevel,
-            new DifferOptions(), // Combined has no access to the Differ's options in this code path
+            $this->blockDifferOptions,
             $this->options,
         );
 
