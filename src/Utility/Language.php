@@ -70,24 +70,26 @@ final class Language
     /**
      * Get the translations from the language file.
      *
-     * @param string $language the language
+     * The errors don't disclose the absolute path, because they may be shown to the user.
      *
-     * @throws \Exception        fail to decode the JSON file
-     * @throws \LogicException   path is a directory
-     * @throws \RuntimeException path cannot be opened
+     * @param string $language the language ID, or a path relative to the "languages" directory without ".json"
+     *
+     * @throws \RuntimeException the file is not found or is not a valid JSON file
      *
      * @return string[]
      */
     private static function getTranslationsByLanguage(string $language): array
     {
         $filePath = __DIR__ . "/../languages/{$language}.json";
-        $file = new \SplFileObject($filePath, 'r');
-        $fileContent = $file->fread($file->getSize());
+
+        if (!is_file($filePath) || !is_readable($filePath)) {
+            throw new \RuntimeException("Language not found: {$language}");
+        }
 
         try {
-            $decoded = json_decode($fileContent, true, 512, \JSON_THROW_ON_ERROR);
+            $decoded = json_decode((string) file_get_contents($filePath), true, 512, \JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            throw new \Exception(\sprintf('Fail to decode JSON file (%s): %s', realpath($filePath), (string) $e));
+            throw new \RuntimeException("Fail to decode the language file: {$language}", 0, $e);
         }
 
         return (array) $decoded;

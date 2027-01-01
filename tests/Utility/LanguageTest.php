@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Jfcherng\Diff\Utility\Test;
 
 use Jfcherng\Diff\Utility\Language;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,5 +73,47 @@ final class LanguageTest extends TestCase
             '![%s]',
             $this->languageObj->translate('a_non_existing_key'),
         );
+    }
+
+    /**
+     * Test the Language::load accepts a path relative to the languages directory.
+     *
+     * @covers \Jfcherng\Diff\Utility\Language::load
+     */
+    public function testLoadByPath(): void
+    {
+        $this->languageObj->load('../../tests/data/language/valid');
+
+        self::assertSame('Custom Differences', $this->languageObj->translate('differences'));
+    }
+
+    /**
+     * Test the Language::load doesn't disclose the absolute path in errors.
+     *
+     * @covers \Jfcherng\Diff\Utility\Language::load
+     */
+    #[DataProvider('provideLoadInvalidLanguageFileCases')]
+    public function testLoadInvalidLanguageFile(string $language, string $message): void
+    {
+        try {
+            $this->languageObj->load($language);
+            self::fail('An exception should be thrown.');
+        } catch (\RuntimeException $e) {
+            self::assertSame("{$message}: {$language}", $e->getMessage());
+        }
+
+        // the previous translations are kept
+        self::assertSame('Differences', $this->languageObj->translate('differences'));
+    }
+
+    public static function provideLoadInvalidLanguageFileCases(): iterable
+    {
+        yield 'malformed' => ['../../tests/data/language/malformed', 'Fail to decode the language file'];
+
+        yield 'empty' => ['../../tests/data/language/empty', 'Fail to decode the language file'];
+
+        yield 'not found' => ['nope', 'Language not found'];
+
+        yield 'directory' => ['../../tests/data/language/directory', 'Language not found'];
     }
 }
