@@ -224,8 +224,6 @@ final class Combined extends AbstractHtml
                 $this->renderTableBlockInsert($block);
         }
 
-        $ret = '';
-
         $oldLines = $block['old']['lines'];
         $newLines = $block['new']['lines'];
 
@@ -242,23 +240,23 @@ final class Combined extends AbstractHtml
         $oldLines = $this->customFormatLines($oldLines, SequenceMatcher::OP_DEL);
         $newLines = $this->customFormatLines($newLines, SequenceMatcher::OP_INS);
 
+        $mergedRows = '';
+
         // now $oldLines must has the same line counts with $newlines
         for ($no = 0; $no < $newLinesCount; ++$no) {
             $mergedLine = $this->mergeReplaceLines($oldLines[$no], $newLines[$no]);
 
-            // not merge-able, we fall back to separated form
+            // not merge-able, we fall back to separated form for the whole block
             if (!isset($mergedLine)) {
-                $ret .=
+                return
                     $this->renderTableBlockDelete($block) .
                     $this->renderTableBlockInsert($block);
-
-                break;
             }
 
-            $ret .= $this->renderTableRow('rep', SequenceMatcher::OP_REP, $mergedLine);
+            $mergedRows .= $this->renderTableRow('rep', SequenceMatcher::OP_REP, $mergedLine);
         }
 
-        return $ret;
+        return $mergedRows;
     }
 
     /**

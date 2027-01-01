@@ -105,4 +105,22 @@ final class CombinedTest extends TestCase
         self::assertStringContainsString('a<del>b</del><ins>c</ins>a', $detailed);
         self::assertStringNotContainsString('a<del>b</del><ins>c</ins>a', $limited);
     }
+
+    /**
+     * Test merged rows are not repeated if a later line of the same block is unmerge-able.
+     */
+    public function testPartiallyUnmergeableBlock(): void
+    {
+        $result = DiffHelper::calculate(
+            "hello good world\nqqqq",
+            "hello nice world\nzzzz",
+            'Combined',
+            [],
+            ['detailLevel' => 'word'],
+        );
+
+        self::assertSame(2, substr_count($result, 'hello'), 'Once for the old and once for the new.');
+        self::assertSame(1, substr_count($result, 'good'));
+        self::assertSame(1, substr_count($result, 'nice'));
+    }
 }
